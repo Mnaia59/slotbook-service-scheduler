@@ -30,5 +30,6 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## SlotBook
-- Sample data lives in src/lib/sample-data.ts; slot logic in src/lib/slots.ts (pure, tested) so a real Supabase backend can replace the data later.
+- Data comes from Supabase (schema in supabase/migrations/, applied by hand; browser client in src/integrations/supabase/client.ts with hand-written types in database.ts). Slot logic stays pure and tested in src/lib/slots.ts and works in the business time zone.
+- Provider pages use `ssr: false` + `beforeLoad: requireAuth` (src/lib/auth.ts); RLS is the real protection.
 - Provider pages share src/components/slotbook/ProviderShell.tsx for nav instead of a layout route, keeping URLs flat (/dashboard, /services, ...).

@@ -1,10 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { business } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/booking/cancelled")({
-  validateSearch: (s: Record<string, unknown>) => ({ slug: typeof s["slug"] === "string" ? s["slug"] : business.slug }),
+  validateSearch: (s: Record<string, unknown>) => ({ slug: typeof s["slug"] === "string" ? s["slug"] : "" }),
   head: () => ({
     meta: [
       { title: "Payment cancelled — SlotBook" },
@@ -27,7 +26,7 @@ function Cancelled() {
         <XCircle className="mx-auto size-14 text-destructive" />
         <h1 className="mt-4 font-display text-3xl font-bold">Payment cancelled</h1>
         <p className="mt-2 text-muted-foreground">No money was taken and your time slot wasn't reserved. You can try again whenever you're ready.</p>
-        <Button className="mt-6 w-full" size="lg" asChild><Link to="/book/$slug" params={{ slug }}>Try again</Link></Button>
+        <Button className="mt-6 w-full" size="lg" asChild>{slug ? <Link to="/book/$slug" params={{ slug }}>Try again</Link> : <Link to="/">Go to SlotBook</Link>}</Button>
       </div>
     </div>
   );
