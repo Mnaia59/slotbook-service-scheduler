@@ -1,3 +1,4 @@
+import { requireAuth } from "@/lib/auth";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Plus, Pencil, Trash2 } from "lucide-react";
@@ -10,6 +11,9 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { services as initial, money, type Service } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/services")({
+  // Private page: render in the browser, where the session lives, and send logged-out users to /login.
+  ssr: false,
+  beforeLoad: requireAuth,
   head: () => ({
     meta: [
       { title: "Services — SlotBook" },

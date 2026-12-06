@@ -1,3 +1,4 @@
+import { requireAuth } from "@/lib/auth";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { X } from "lucide-react";
@@ -9,6 +10,9 @@ import { Switch } from "@/components/ui/switch";
 import { DAYS, weeklyHours, daysOff as initialOff, type DayKey, type DayHours } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/availability")({
+  // Private page: render in the browser, where the session lives, and send logged-out users to /login.
+  ssr: false,
+  beforeLoad: requireAuth,
   head: () => ({
     meta: [
       { title: "Availability — SlotBook" },

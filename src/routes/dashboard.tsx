@@ -1,3 +1,4 @@
+import { requireAuth } from "@/lib/auth";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { CalendarDays, CalendarClock, Wallet } from "lucide-react";
@@ -5,6 +6,9 @@ import { ProviderShell } from "@/components/slotbook/ProviderShell";
 import { sampleBookings, services, toISODate, money, type Booking } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/dashboard")({
+  // Private page: render in the browser, where the session lives, and send logged-out users to /login.
+  ssr: false,
+  beforeLoad: requireAuth,
   head: () => ({
     meta: [
       { title: "Dashboard — SlotBook" },
