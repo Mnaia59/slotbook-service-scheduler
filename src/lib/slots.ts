@@ -88,6 +88,26 @@ export function isOpenOn(date: string, hours: DayHours[], daysOff: string[]) {
   return !!h && h.isOpen && !daysOff.includes(date);
 }
 
+export type SlotCheck =
+  | { ok: true; date: string; time: string; end: Date }
+  | { ok: false; reason: "past" | "closed" | "day_off" | "outside_hours" };
+
+/**
+ * Server-side re-check of one requested start instant, using the same rules as freeSlots
+ * (busy times are enforced separately by the database's no-overlap constraint).
+ */
+export function checkSlot(opts: {
+  start: Date; timeZone: string; hours: DayHours[]; daysOff: string[]; durationMin: number; now: Date; stepMin?: number;
+}): SlotCheck {
+  if (Number.isNaN(opts.start.getTime()) || opts.start <= opts.now) return { ok: false, reason: "past" };
+  const date = dateInZone(opts.start, opts.timeZone);
+  if (opts.daysOff.includes(date)) return { ok: false, reason: "day_off" };
+  const h = opts.hours.find((x) => x.day === weekdayOf(date));
+  if (!h || !h.isOpen) return { ok: false, reason: "closed" };
+  const match = freeSlots({ ...opts, date, busy: [] }).find((s) => s.start.getTime() === opts.start.getTime());
+  return match ? { ok: true, date, time: match.time, end: match.end } : { ok: false, reason: "outside_hours" };
+}
+
 /**
  * Free start times for a service on a date in the business time zone:
  * within opening hours, the whole service fits before closing, no overlap with busy ranges,

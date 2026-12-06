@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Clock, Lock } from "lucide-react";
+import { Clock, Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,6 +9,7 @@ import { Logo } from "@/components/slotbook/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { money, SLUG_RE } from "@/lib/format";
 import { addDays, dateInZone, freeSlots, isOpenOn, type DayHours } from "@/lib/slots";
+import { createDepositCheckout } from "@/server/booking.functions";
 
 const DAYS_AHEAD = 14;
 
@@ -73,7 +74,7 @@ function BookPage() {
   // Calendar days in the BUSINESS time zone, starting today there.
   const days = useMemo(() => { const t = dateInZone(new Date(), tz); return Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(t, i)); }, [tz]);
 
-  const { data: busy = [], isPending: busyLoading, isError: busyError } = useQuery({
+  const { data: busy = [], isPending: busyLoading, isError: busyError, refetch: refetchBusy } = useQuery({
     queryKey: ["busy", business.slug],
     queryFn: async () => {
       const from = new Date(Date.now() - 864e5);
@@ -88,10 +89,34 @@ function BookPage() {
   const [serviceId, setServiceId] = useState<string>("");
   const [date, setDate] = useState<string>("");
   const [time, setTime] = useState<string>("");
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState("");
   const service = services.find((s) => s.id === serviceId);
   const slots = service && date && !busyLoading && !busyError
     ? freeSlots({ date, timeZone: tz, hours, daysOff, durationMin: service.duration_min, busy, now: new Date() })
     : [];
+  const selected = service ? slots.find((s) => s.time === time) : undefined;
+
+  const pay = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!service || !selected || paying) return;
+    const f = new FormData(e.currentTarget);
+    setPaying(true); setPayError("");
+    try {
+      // Only identifiers and contact details are sent: the server reloads price, deposit and duration.
+      const res = await createDepositCheckout({ data: {
+        slug: business.slug, serviceId: service.id, startsAt: selected.start.toISOString(),
+        name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), phone: String(f.get("phone") ?? ""),
+      } });
+      if (res.ok) { window.location.assign(res.url); return; }
+      setPayError(res.error);
+      setTime("");
+      void refetchBusy();
+    } catch {
+      setPayError("We couldn't start the payment. Please try again in a moment.");
+    }
+    setPaying(false);
+  };
 
   return (
     <div className="min-h-screen bg-muted">
@@ -143,7 +168,7 @@ function BookPage() {
             ) : <p className="text-sm text-muted-foreground">No free times on this day. Try another date.</p>}
         </Step>
         <Step n={4} title="Your details">
-          <form id="book" className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+          <form id="book" className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => void pay(e)}>
             <div className="space-y-2 sm:col-span-2"><Label htmlFor="name">Full name</Label><Input id="name" name="name" maxLength={100} required /></div>
             <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" maxLength={254} required /></div>
             <div className="space-y-2"><Label htmlFor="phone">Phone</Label><Input id="phone" name="phone" type="tel" maxLength={32} required /></div>
@@ -156,9 +181,11 @@ function BookPage() {
               <p className="font-display text-2xl font-bold">Deposit {money(service?.deposit_cents ?? 0, currency)}</p>
               {service && <p className="text-xs text-muted-foreground">Remaining {money(service.price_cents - service.deposit_cents, currency)} paid at your appointment</p>}
             </div>
-            {/* Part 2 adds Stripe checkout; until then booking can't be completed online. */}
-            <Button type="button" size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90" disabled><Lock />Online deposit coming soon</Button>
+            <Button type="submit" form="book" size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90" disabled={!selected || paying}>
+              {paying ? <Loader2 className="animate-spin" /> : <Lock />}{paying ? "Opening payment…" : "Pay deposit"}
+            </Button>
           </div>
+          {payError && <p role="alert" className="mt-3 text-sm text-destructive">{payError}</p>}
         </div>
       </main>
     </div>
