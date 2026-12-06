@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/slotbook/Logo";
+import { SiteFooter } from "@/components/slotbook/SiteFooter";
 import { supabase } from "@/integrations/supabase/client";
 import { money, SLUG_RE } from "@/lib/format";
 import { addDays, dateInZone, freeSlots, isOpenOn, type DayHours } from "@/lib/slots";
@@ -188,6 +189,7 @@ function BookPage() {
           {payError && <p role="alert" className="mt-3 text-sm text-destructive">{payError}</p>}
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }
