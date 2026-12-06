@@ -13,7 +13,7 @@ They are read by name on the server only and never sent to the browser.
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API keys → *service_role* / secret key | Checkout, confirmation page, cancel page, webhook | Those server calls fail with a clear "Server misconfigured" error; the webhook returns 500 |
 | `STRIPE_SECRET_KEY` | Stripe Dashboard → Developers → API keys → Secret key (`sk_test_…` while testing, `sk_live_…` in production) | Creating and expiring Checkout Sessions | "Pay deposit" shows an error; nothing is booked |
 | `STRIPE_WEBHOOK_SECRET` | Stripe Dashboard → Developers → Webhooks → your endpoint → Signing secret (`whsec_…`) | Verifying webhook signatures | Webhook returns 500 and bookings stay pending until they expire |
-| `SITE_URL` *(optional)* | Your public site address, e.g. `https://book.example.com` | Stripe success/cancel links | The origin of the incoming request is used |
+| `SITE_URL` **(required in production)** | Your public site address, `https://` only, e.g. `https://book.example.com` (any path is ignored) | Stripe success/cancel links | **Production:** "Pay deposit" shows "Online payments aren't set up on this site yet" and the server logs `Server misconfigured: SITE_URL is not set`. Outside production: falls back to localhost (see below) |
 
 Public values (already in `src/integrations/supabase/client.ts`, not secrets): Supabase project URL and
 publishable key.
@@ -38,6 +38,17 @@ prints a temporary `whsec_…` to use as `STRIPE_WEBHOOK_SECRET` locally.
 
 Checkout currency comes from each business's **Settings → Currency**. Stripe has minimum amounts per
 currency (e.g. about £0.30 / $0.50): a deposit below that will fail at checkout.
+
+### How the Stripe return links are built
+
+- **Production** (`NODE_ENV=production` or a production build): only `SITE_URL` is used. The request's
+  `Host`/`Origin` headers are **never** trusted, so a forged header can't send customers to another site
+  after paying. A missing, invalid or non-`https` `SITE_URL` is a clear server error and no booking is made.
+- **Not production** (local dev, `build:dev` previews): `SITE_URL` is used if set (`http://` allowed);
+  otherwise the request origin **only if it is localhost**, else `http://localhost:8080`. To test Stripe
+  returns on a non-local preview, set `SITE_URL` to that preview's address.
+
+Set `SITE_URL` to the same address as the Supabase **Site URL** below.
 
 ## 3. Supabase Auth URLs
 

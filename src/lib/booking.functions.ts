@@ -9,7 +9,16 @@ import { createDepositCheckoutImpl, getBookingBySessionImpl, getOrigin, releaseP
 export const createDepositCheckout = createServerFn({ method: "POST" })
   // Typed for callers only; the handler validates the raw value itself.
   .inputValidator((data: CheckoutRequest) => data)
-  .handler(async ({ data }) => createDepositCheckoutImpl(data, getOrigin()));
+  .handler(async ({ data }) => {
+    let origin: string;
+    try {
+      origin = getOrigin(); // production: SITE_URL only, never the request's Host/Origin
+    } catch (e) {
+      console.error(e instanceof Error ? e.message : e); // e.g. "Server misconfigured: SITE_URL is not set…"
+      return { ok: false as const, error: "Online payments aren't set up on this site yet. Please try again later." };
+    }
+    return createDepositCheckoutImpl(data, origin);
+  });
 
 /** Status of the booking behind a Checkout Session, for the confirmation page. */
 export const getBookingBySession = createServerFn({ method: "GET" })

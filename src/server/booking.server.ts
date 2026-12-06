@@ -5,15 +5,20 @@ import { getStripe } from "@/lib/stripe.server";
 import { readEnv } from "@/lib/env.server";
 import { isSlug, parseCheckoutInput, slotRejection, STRIPE_SESSION_RE, UUID_RE, type Result } from "@/lib/booking-input";
 import { checkSlot, timeInZone, type DayHours } from "@/lib/slots";
+import { resolveSiteOrigin } from "@/lib/site-origin";
 
 export const HOLD_MINUTES = 30;
 const MIN = 60_000;
 
-/** Public origin of the site: SITE_URL if configured, else the origin of the current request. */
+/** Origin for Stripe success/cancel links in the current environment. See resolveSiteOrigin. */
 export function getOrigin(): string {
-  const configured = readEnv("SITE_URL");
-  if (configured) return new URL(configured).origin;
-  return new URL(getRequest().url).origin;
+  // Production if either the runtime says so or this is a production build (workers may not set NODE_ENV).
+  const production = readEnv("NODE_ENV") === "production" || import.meta.env.PROD;
+  return resolveSiteOrigin({ siteUrl: readEnv("SITE_URL"), production, requestUrl: production ? undefined : safeRequestUrl() });
+}
+
+function safeRequestUrl() {
+  try { return getRequest().url; } catch { return undefined; }
 }
 
 const fail = (error: string) => ({ ok: false as const, error });
