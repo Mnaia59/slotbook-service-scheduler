@@ -3,8 +3,8 @@ import { getRequest } from "@tanstack/react-start/server";
 import { getSupabaseAdmin } from "@/integrations/supabase/client.server";
 import { getStripe } from "@/lib/stripe.server";
 import { readEnv } from "@/lib/env.server";
-import { parseCheckoutInput, slotRejection, type Result } from "@/lib/booking-input";
-import { checkSlot, type DayHours } from "@/lib/slots";
+import { parseCheckoutInput, slotRejection, STRIPE_SESSION_RE, type Result } from "@/lib/booking-input";
+import { checkSlot, timeInZone, type DayHours } from "@/lib/slots";
 
 export const HOLD_MINUTES = 30;
 const MIN = 60_000;
@@ -107,4 +107,33 @@ export async function createDepositCheckoutImpl(raw: unknown, origin: string, no
     return fail(GENERIC);
   }
   return { ok: true, url: session.url };
+}
+
+export type PublicBookingStatus =
+  | { found: false }
+  | { found: true; status: "pending" | "confirmed" | "cancelled" | "expired"; serviceName: string; businessName: string; date: string; time: string };
+
+/** What the confirmation page may show for a checkout session: nothing about the customer. */
+export async function getBookingBySessionImpl(sessionId: unknown): Promise<PublicBookingStatus> {
+  if (typeof sessionId !== "string" || !STRIPE_SESSION_RE.test(sessionId)) return { found: false };
+  const db = getSupabaseAdmin();
+  const { data: b, error } = await db.from("bookings")
+    .select("status, starts_at, business_id, service_id").eq("stripe_session_id", sessionId).maybeSingle();
+  if (error) throw error;
+  if (!b) return { found: false };
+  const [biz, svc] = await Promise.all([
+    db.from("businesses").select("name, time_zone").eq("id", b.business_id).single(),
+    db.from("services").select("name").eq("id", b.service_id).single(),
+  ]);
+  if (biz.error) throw biz.error;
+  if (svc.error) throw svc.error;
+  const start = new Date(b.starts_at);
+  return {
+    found: true,
+    status: b.status,
+    serviceName: svc.data.name,
+    businessName: biz.data.name,
+    date: start.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: biz.data.time_zone }),
+    time: `${timeInZone(start, biz.data.time_zone)} (${biz.data.time_zone.replace(/_/g, " ")})`,
+  };
 }

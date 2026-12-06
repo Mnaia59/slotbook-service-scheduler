@@ -2,10 +2,15 @@
 // *.server.ts modules are stripped from the client bundle by TanStack Start.
 import { createServerFn } from "@tanstack/react-start";
 import type { CheckoutRequest } from "@/lib/booking-input";
-import { createDepositCheckoutImpl, getOrigin } from "./booking.server";
+import { createDepositCheckoutImpl, getBookingBySessionImpl, getOrigin } from "./booking.server";
 
 /** Starts a deposit payment: re-validates everything on the server, holds the slot, returns the Stripe URL. */
 export const createDepositCheckout = createServerFn({ method: "POST" })
   // Typed for callers only; the handler validates the raw value itself.
   .inputValidator((data: CheckoutRequest) => data)
   .handler(async ({ data }) => createDepositCheckoutImpl(data, getOrigin()));
+
+/** Status of the booking behind a Checkout Session, for the confirmation page. */
+export const getBookingBySession = createServerFn({ method: "GET" })
+  .inputValidator((data: { sessionId: string }) => data)
+  .handler(async ({ data }) => getBookingBySessionImpl((data as { sessionId?: unknown } | null)?.sessionId));
