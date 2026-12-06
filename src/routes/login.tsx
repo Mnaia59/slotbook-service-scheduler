@@ -54,7 +54,7 @@ function Page() {
     <AuthCard title="Welcome back" subtitle="Log in to manage your bookings." footer={<>New to SlotBook? <Link to="/signup" className="font-medium text-primary hover:underline">Create an account</Link></>}>
       <form className="space-y-4" onSubmit={onSubmit}>
         <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" /></div>
-        <div className="space-y-2"><Label htmlFor="password">Password</Label><Input id="password" name="password" type="password" autoComplete="current-password" required maxLength={72} /></div>
+        <div className="space-y-2"><div className="flex items-center justify-between"><Label htmlFor="password">Password</Label><Link to="/forgot-password" className="text-sm text-primary hover:underline">Forgot password?</Link></div><Input id="password" name="password" type="password" autoComplete="current-password" required maxLength={72} /></div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <Button type="submit" className="w-full" size="lg" disabled={busy}>{busy ? "Logging in…" : "Log in"}</Button>
       </form>
