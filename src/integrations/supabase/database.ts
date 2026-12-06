@@ -30,7 +30,13 @@ export type Database = {
       >;
       weekly_hours: Table<WeeklyHoursRow, never, Partial<Pick<WeeklyHoursRow, "is_open" | "start_time" | "end_time">>>;
       days_off: Table<DayOffRow, DayOffRow, never>;
-      bookings: Table<BookingRow, never, { status?: BookingStatus }>;
+      // Insert is only allowed for the service role (server); the browser may only update status.
+      bookings: Table<
+        BookingRow,
+        Pick<BookingRow, "business_id" | "service_id" | "customer_name" | "customer_email" | "customer_phone" | "starts_at" | "ends_at" | "deposit_cents">
+          & { status?: BookingStatus; expires_at?: string | null; stripe_session_id?: string | null },
+        { status?: BookingStatus; stripe_session_id?: string | null }
+      >;
     };
     Views: { [_ in never]: never };
     Functions: {
