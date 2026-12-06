@@ -10,6 +10,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import type { ServiceRow } from "@/integrations/supabase/database";
 import { friendlyError, useMyBusiness } from "@/lib/queries";
@@ -65,6 +69,7 @@ function ServicesPage() {
     onError: (e) => setError(friendlyError(e, "We couldn't save this service. Please try again.")),
   });
 
+  const [toDelete, setToDelete] = useState<ServiceRow | null>(null);
   const remove = useMutation({
     mutationFn: async (s: ServiceRow) => {
       const { error: err } = await supabase.from("services").delete().eq("id", s.id).eq("business_id", business!.id);
@@ -79,6 +84,7 @@ function ServicesPage() {
     },
     onSuccess: (r) => { toast.success(r === "deleted" ? "Service deleted" : "This service has bookings, so it was hidden from your booking page instead"); void queryClient.invalidateQueries({ queryKey: key }); },
     onError: (e) => toast.error(friendlyError(e, "We couldn't delete this service. Please try again.")),
+    onSettled: () => setToDelete(null),
   });
 
   const startAdd = () => { setEditId(null); setForm(empty); setError(""); setOpen(true); };
@@ -117,7 +123,7 @@ function ServicesPage() {
               <div className="flex gap-1">
                 <Button variant="ghost" size="icon" aria-label={"Edit " + s.name} onClick={() => startEdit(s)}><Pencil /></Button>
                 <Button variant="ghost" size="icon" aria-label={"Delete " + s.name} disabled={remove.isPending}
-                  onClick={() => { if (window.confirm(`Delete "${s.name}"?`)) remove.mutate(s); }}><Trash2 /></Button>
+                  onClick={() => setToDelete(s)}><Trash2 /></Button>
               </div>
             </li>
           ))}
@@ -142,6 +148,25 @@ function ServicesPage() {
           <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={submit} disabled={save.isPending}>Save service</Button></DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={!!toDelete} onOpenChange={(o) => { if (!o && !remove.isPending) setToDelete(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this service?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {toDelete && <>"{toDelete.name}" will be removed from your booking page. </>}
+              If it already has bookings it is hidden instead, so those bookings keep their details.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={remove.isPending}>Keep service</AlertDialogCancel>
+            <AlertDialogAction disabled={remove.isPending} className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={(e) => { e.preventDefault(); if (toDelete) remove.mutate(toDelete); }}>
+              {remove.isPending ? "Deleting…" : "Delete service"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ProviderShell>
   );
 }
