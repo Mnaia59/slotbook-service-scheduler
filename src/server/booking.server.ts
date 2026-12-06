@@ -3,7 +3,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { getSupabaseAdmin } from "@/integrations/supabase/client.server";
 import { getStripe } from "@/lib/stripe.server";
 import { readEnv } from "@/lib/env.server";
-import { parseCheckoutInput, slotRejection, STRIPE_SESSION_RE, type Result } from "@/lib/booking-input";
+import { isSlug, parseCheckoutInput, slotRejection, STRIPE_SESSION_RE, UUID_RE, type Result } from "@/lib/booking-input";
 import { checkSlot, timeInZone, type DayHours } from "@/lib/slots";
 
 export const HOLD_MINUTES = 30;
@@ -136,4 +136,45 @@ export async function getBookingBySessionImpl(sessionId: unknown): Promise<Publi
     date: start.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: biz.data.time_zone }),
     time: `${timeInZone(start, biz.data.time_zone)} (${biz.data.time_zone.replace(/_/g, " ")})`,
   };
+}
+
+export type ReleaseResult = { released: boolean; state: "released" | "not_pending" | "paid" | "not_found" };
+
+/**
+ * Customer came back from Stripe without paying: if the booking (matched by id AND business slug) is still
+ * pending, expire its Checkout Session and the booking so the slot is free again.
+ */
+export async function releasePendingBookingImpl(raw: unknown): Promise<ReleaseResult> {
+  const r = (raw && typeof raw === "object" ? raw : {}) as { bookingId?: unknown; slug?: unknown };
+  const bookingId = typeof r.bookingId === "string" ? r.bookingId : "";
+  const slug = typeof r.slug === "string" ? r.slug : "";
+  if (!UUID_RE.test(bookingId) || !isSlug(slug)) return { released: false, state: "not_found" };
+
+  const db = getSupabaseAdmin();
+  const { data: biz, error: bizErr } = await db.from("businesses").select("id").eq("slug", slug).maybeSingle();
+  if (bizErr) throw bizErr;
+  if (!biz) return { released: false, state: "not_found" };
+  const { data: booking, error } = await db.from("bookings")
+    .select("id, status, stripe_session_id").eq("id", bookingId).eq("business_id", biz.id).maybeSingle();
+  if (error) throw error;
+  if (!booking) return { released: false, state: "not_found" };
+  if (booking.status !== "pending") return { released: false, state: "not_pending" };
+
+  if (booking.stripe_session_id) {
+    const stripe = getStripe();
+    const session = await stripe.checkout.sessions.retrieve(booking.stripe_session_id);
+    // Paid (or paying) in the meantime: leave it for the webhook to confirm.
+    if (session.status === "complete") return { released: false, state: "paid" };
+    if (session.status === "open") {
+      try {
+        await stripe.checkout.sessions.expire(session.id);
+      } catch (e) {
+        const again = await stripe.checkout.sessions.retrieve(session.id);
+        if (again.status !== "expired") { console.error("Could not expire checkout session", session.id, e); return { released: false, state: "paid" }; }
+      }
+    }
+  }
+  const { error: upErr } = await db.from("bookings").update({ status: "expired" }).eq("id", booking.id).eq("status", "pending");
+  if (upErr) throw upErr;
+  return { released: true, state: "released" };
 }
