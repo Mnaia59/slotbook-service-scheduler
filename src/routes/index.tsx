@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarClock, Wallet, Link2, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/slotbook/Logo";
+import { SiteFooter } from "@/components/slotbook/SiteFooter";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -74,7 +75,7 @@ function Index() {
           ))}
         </div>
       </section>
-      <footer className="py-8 text-center text-sm text-muted-foreground">© SlotBook</footer>
+      <SiteFooter />
     </div>
   );
 }
