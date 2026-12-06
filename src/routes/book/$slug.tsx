@@ -10,7 +10,7 @@ import { SiteFooter } from "@/components/slotbook/SiteFooter";
 import { supabase } from "@/integrations/supabase/client";
 import { money, SLUG_RE } from "@/lib/format";
 import { addDays, dateInZone, freeSlots, isOpenOn, type DayHours } from "@/lib/slots";
-import { createDepositCheckout } from "@/server/booking.functions";
+import { createDepositCheckout } from "@/lib/booking.functions";
 
 const DAYS_AHEAD = 14;
 

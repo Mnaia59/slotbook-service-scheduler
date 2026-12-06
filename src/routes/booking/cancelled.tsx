@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { releasePendingBooking } from "@/server/booking.functions";
+import { releasePendingBooking } from "@/lib/booking.functions";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 

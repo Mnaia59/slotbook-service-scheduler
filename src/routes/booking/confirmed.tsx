@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getBookingBySession } from "@/server/booking.functions";
+import { getBookingBySession } from "@/lib/booking.functions";
 
 const POLL_MS = 2_000;
 const POLL_LIMIT_MS = 20_000;

@@ -82,7 +82,10 @@ function AvailabilityPage() {
   const onSave = () => {
     for (const { day, label } of DAYS) {
       const d = hours[day];
-      if (d && (!d.start || !d.end || d.end <= d.start)) return toast.error(`${label}: closing time must be after opening time.`);
+      if (d && (!d.start || !d.end || d.end <= d.start)) {
+        toast.error(`${label}: closing time must be after opening time.`);
+        return;
+      }
     }
     save.mutate();
   };
