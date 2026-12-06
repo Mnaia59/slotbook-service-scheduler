@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## SlotBook
+- Sample data lives in src/lib/sample-data.ts; slot logic in src/lib/slots.ts (pure, tested) so a real Supabase backend can replace the data later.
+- Provider pages share src/components/slotbook/ProviderShell.tsx for nav instead of a layout route, keeping URLs flat (/dashboard, /services, ...).

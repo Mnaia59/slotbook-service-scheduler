@@ -10,33 +10,154 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AvailabilityRouteImport } from './routes/availability'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as BookSlugRouteImport } from './routes/book/$slug'
+import { Route as BookingCancelledRouteImport } from './routes/booking/cancelled'
+import { Route as BookingConfirmedRouteImport } from './routes/booking/confirmed'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AvailabilityRoute = AvailabilityRouteImport.update({
+  id: '/availability',
+  path: '/availability',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookSlugRoute = BookSlugRouteImport.update({
+  id: '/book/$slug',
+  path: '/book/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookingCancelledRoute = BookingCancelledRouteImport.update({
+  id: '/booking/cancelled',
+  path: '/booking/cancelled',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookingConfirmedRoute = BookingConfirmedRouteImport.update({
+  id: '/booking/confirmed',
+  path: '/booking/confirmed',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/availability': typeof AvailabilityRoute
+  '/dashboard': typeof DashboardRoute
+  '/login': typeof LoginRoute
+  '/services': typeof ServicesRoute
+  '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
+  '/book/$slug': typeof BookSlugRoute
+  '/booking/cancelled': typeof BookingCancelledRoute
+  '/booking/confirmed': typeof BookingConfirmedRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/availability': typeof AvailabilityRoute
+  '/dashboard': typeof DashboardRoute
+  '/login': typeof LoginRoute
+  '/services': typeof ServicesRoute
+  '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
+  '/book/$slug': typeof BookSlugRoute
+  '/booking/cancelled': typeof BookingCancelledRoute
+  '/booking/confirmed': typeof BookingConfirmedRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/availability': typeof AvailabilityRoute
+  '/dashboard': typeof DashboardRoute
+  '/login': typeof LoginRoute
+  '/services': typeof ServicesRoute
+  '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
+  '/book/$slug': typeof BookSlugRoute
+  '/booking/cancelled': typeof BookingCancelledRoute
+  '/booking/confirmed': typeof BookingConfirmedRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/availability'
+    | '/dashboard'
+    | '/login'
+    | '/services'
+    | '/settings'
+    | '/signup'
+    | '/book/$slug'
+    | '/booking/cancelled'
+    | '/booking/confirmed'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/availability'
+    | '/dashboard'
+    | '/login'
+    | '/services'
+    | '/settings'
+    | '/signup'
+    | '/book/$slug'
+    | '/booking/cancelled'
+    | '/booking/confirmed'
+  id:
+    | '__root__'
+    | '/'
+    | '/availability'
+    | '/dashboard'
+    | '/login'
+    | '/services'
+    | '/settings'
+    | '/signup'
+    | '/book/$slug'
+    | '/booking/cancelled'
+    | '/booking/confirmed'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AvailabilityRoute: typeof AvailabilityRoute
+  DashboardRoute: typeof DashboardRoute
+  LoginRoute: typeof LoginRoute
+  ServicesRoute: typeof ServicesRoute
+  SettingsRoute: typeof SettingsRoute
+  SignupRoute: typeof SignupRoute
+  BookSlugRoute: typeof BookSlugRoute
+  BookingCancelledRoute: typeof BookingCancelledRoute
+  BookingConfirmedRoute: typeof BookingConfirmedRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +169,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/availability': {
+      id: '/availability'
+      path: '/availability'
+      fullPath: '/availability'
+      preLoaderRoute: typeof AvailabilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book/$slug': {
+      id: '/book/$slug'
+      path: '/book/$slug'
+      fullPath: '/book/$slug'
+      preLoaderRoute: typeof BookSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/booking/cancelled': {
+      id: '/booking/cancelled'
+      path: '/booking/cancelled'
+      fullPath: '/booking/cancelled'
+      preLoaderRoute: typeof BookingCancelledRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/booking/confirmed': {
+      id: '/booking/confirmed'
+      path: '/booking/confirmed'
+      fullPath: '/booking/confirmed'
+      preLoaderRoute: typeof BookingConfirmedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AvailabilityRoute: AvailabilityRoute,
+  DashboardRoute: DashboardRoute,
+  LoginRoute: LoginRoute,
+  ServicesRoute: ServicesRoute,
+  SettingsRoute: SettingsRoute,
+  SignupRoute: SignupRoute,
+  BookSlugRoute: BookSlugRoute,
+  BookingCancelledRoute: BookingCancelledRoute,
+  BookingConfirmedRoute: BookingConfirmedRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
