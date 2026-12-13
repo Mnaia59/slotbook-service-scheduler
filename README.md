@@ -5,6 +5,8 @@
 **Live demo:** https://slotbook-demo.lovable.app
 **Public booking page:** https://slotbook-demo.lovable.app/book/bright-minds
 
+![SlotBook demo: pick a service, a date and a free time, then pay a deposit](docs/slotbook_demo_v1.gif)
+
 ## Before → after
 | Before (Lovable UI demo) | After (finished) |
 |---|---|
