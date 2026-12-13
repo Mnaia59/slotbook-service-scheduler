@@ -1,36 +1,32 @@
-# SlotBook Service Scheduler
+# SlotBook — booking + deposits for small service businesses
 
-Build "SlotBook", a booking app for small service businesses (tutors, coaches, hair salons). For now build the UI ONLY, with sample data inside the code. No backend, no database, no real login yet, and do NOT enable Lovable Cloud: I will connect my own Supabase project later.
+> **Practice project, not client work.** I built it to show how I finish a half-built AI app (Lovable) and make it safe and ready to launch.
 
-Pages:
-1. Landing page: what SlotBook does, 3 benefits, "Get started" button.
-2. Sign up and Log in pages (forms only).
-3. Provider dashboard: today's bookings, upcoming bookings, total deposits received.
-4. Services (provider): list + add/edit service (name, duration in minutes, full price, deposit amount).
-5. Availability (provider): weekly opening hours per day + days off.
-6. Public booking page /book/:slug: the customer picks a service, a date and a free time slot, enters name, email and phone, sees the deposit to pay, and clicks "Pay deposit".
-7. Booking confirmed page and Payment cancelled page.
-8. Settings (provider): business name, public link slug, time zone.
+**Live demo:** https://slotbook-demo.lovable.app
+**Public booking page:** https://slotbook-demo.lovable.app/book/bright-minds
 
-Clean, modern, mobile-friendly design. English only.
+## Before → after
+| Before (Lovable UI demo) | After (finished) |
+|---|---|
+| Login accepted anything | Real accounts: sign up, email confirmation, log in, reset password |
+| Sample data in the code, lost on reload | Supabase Postgres database |
+| No privacy rules | Row Level Security on every table; customer details never public |
+| Free times were fake | Real free times from opening hours, days off and bookings, in the business time zone |
+| Two people could book the same time | Double booking blocked by the database itself (exclusion constraint) |
+| "Pay deposit" did nothing | Stripe Checkout deposit + signed webhook, 30-minute hold on the slot |
+| Anyone could open a "Booking confirmed" page | Confirmed page reads the real booking from the server |
+| No legal pages | Privacy + Terms templates |
 
-This project was built with [Lovable](https://lovable.dev).
+## Tests
+- 18 database security tests (rolled back after running)
+- 33 automated tests (Vitest), TypeScript 0 errors, build passing
+- Browser bundle searched: no server secrets
 
-## Build with Lovable
+## Demo notes
+- Stripe is not connected in this demo (it needs the business owner's own Stripe account), so "Pay deposit" shows a safe "online payments aren't set up" message.
+- Setup for a real launch: docs/LAUNCH_SETUP.md
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/f95cae58-1296-4346-a52e-ff5a01cee499).
+## Stack
+Lovable · React · TanStack Start · TypeScript · Tailwind · Supabase (Postgres, RLS, Auth) · Stripe Checkout + webhooks · Vitest · Claude Code
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+Built by Mustapha Naia — I build, fix and launch web and mobile apps made with AI tools.
