@@ -1,0 +1,169 @@
+{
+  "name": "DEMO · Website Message AI Triage",
+  "nodes": [
+    {
+      "id": "b6b4a069-ceaf-49fd-af22-ae38d4080b15",
+      "name": "New Website Message",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        112
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "demo-lead-triage",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "b9700829-6712-428c-a6d4-353b245a6c94",
+      "name": "Clean The Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        112
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "const b = $json.body || {};\nconst clean = (v, n) => String(v == null ? '' : v).replace(/[{}]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst out = { name: clean(b.name, 100), email: clean(b.email, 254), business: clean(b.business, 100), message: clean(b.message, 2000) };\nout.valid = out.message.length >= 5;\nout.received_at = new Date().toISOString();\nreturn { json: out };"
+      }
+    },
+    {
+      "id": "dd36768c-7b89-42bb-b388-e28fcbb9359f",
+      "name": "AI Sorts And Drafts Reply",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        112
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Business: {{ $json.business }}\nFrom: {{ $json.name }}\nMessage:\n{{ $json.message }}",
+        "hasOutputParser": false,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "You help a small service business (for example a tutor, coach or salon) answer messages from its website contact form.\nReturn ONLY one JSON object, no markdown, with exactly these keys: category, urgency, summary, reply_draft, reason.\ncategory is one of: booking (wants an appointment or a time), price (asks about prices or packages), problem (has an issue with a booking, payment or service), spam (selling something, links, nonsense), other.\nurgency is one of: high (today or tomorrow, angry customer, payment problem), normal, low (spam or general info).\nsummary: one short sentence in English.\nreply_draft: a friendly reply in simple English, max 80 words, signed \"The team\". Never invent prices, dates or promises; say the team will confirm. Empty string for spam.\nreason: max 15 words, why you chose this category.\nExample: message \"Hi, can I book a math lesson for my son this Thursday after school?\" gives category booking, urgency normal."
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "5bccc4e8-c16a-4afd-a3fe-5724cf4957b7",
+      "name": "OpenRouter Free Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        528,
+        336
+      ],
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "options": {
+          "temperature": 0.1,
+          "maxTokens": 1500,
+          "timeout": 60000,
+          "maxRetries": 1
+        }
+      }
+    },
+    {
+      "id": "786914f8-3ea2-43b5-958c-fbfff6ff9ee1",
+      "name": "Check AI Answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        112
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "const src = $('Clean The Message').item.json;\nconst raw = String($json.text || $json.output || '');\nlet r = null; let error = '';\nif ($json.error) error = String($json.error.message || $json.error).slice(0, 200);\nif (raw) {\n  const c = raw.replace(/```json|```/gi, '').trim();\n  try { r = JSON.parse(c.slice(c.indexOf('{'), c.lastIndexOf('}') + 1)); } catch (e) { error = error || 'AI answer was not valid JSON'; }\n} else if (!error) error = 'empty AI answer';\nr = r || {};\nconst cats = ['booking', 'price', 'problem', 'spam', 'other'];\nconst urg = ['high', 'normal', 'low'];\nconst s = (v, n) => String(v == null ? '' : v).slice(0, n);\nreturn { json: {\n  ok: !error,\n  name: src.name, email: src.email, received_at: src.received_at,\n  category: cats.includes(r.category) ? r.category : 'needs_human',\n  urgency: urg.includes(r.urgency) ? r.urgency : 'normal',\n  summary: s(r.summary, 300), reply_draft: s(r.reply_draft, 1200), reason: s(r.reason, 200),\n  error\n} };"
+      }
+    },
+    {
+      "id": "034111f4-1f16-4f0b-8809-93579e405fee",
+      "name": "Send Result Back",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1024,
+        112
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "New Website Message": {
+      "main": [
+        [
+          {
+            "node": "Clean The Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean The Message": {
+      "main": [
+        [
+          {
+            "node": "AI Sorts And Drafts Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Sorts And Drafts Reply": {
+      "main": [
+        [
+          {
+            "node": "Check AI Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Free Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Sorts And Drafts Reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check AI Answer": {
+      "main": [
+        [
+          {
+            "node": "Send Result Back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

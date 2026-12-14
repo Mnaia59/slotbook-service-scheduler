@@ -27,6 +27,8 @@
 ## Demo notes
 - Stripe is not connected in this demo (it needs the business owner's own Stripe account), so "Pay deposit" shows a safe "online payments aren't set up" message.
 - Setup for a real launch: docs/LAUNCH_SETUP.md
+- Mobile app (Expo, Android + iOS) on the same database: https://github.com/Mnaia59/slotbook-mobile
+- n8n automation demo for the same business (website message → AI triage + reply draft): [docs/n8n-demo](docs/n8n-demo/README.md)
 
 ## Stack
 Lovable · React · TanStack Start · TypeScript · Tailwind · Supabase (Postgres, RLS, Auth) · Stripe Checkout + webhooks · Vitest · Claude Code
