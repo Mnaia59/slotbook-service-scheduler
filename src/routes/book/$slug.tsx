@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { money, SLUG_RE } from "@/lib/format";
 import { addDays, dateInZone, freeSlots, isOpenOn, type DayHours } from "@/lib/slots";
 import { createDepositCheckout } from "@/lib/booking.functions";
+import { validateBookSearch } from "@/lib/bookSearch";
 
 const DAYS_AHEAD = 14;
 
@@ -36,6 +37,7 @@ async function loadBusiness(slug: string) {
 }
 
 export const Route = createFileRoute("/book/$slug")({
+  validateSearch: validateBookSearch,
   loader: ({ params }) => loadBusiness(params.slug),
   head: ({ loaderData }) => ({
     meta: loaderData ? [
@@ -87,9 +89,12 @@ function BookPage() {
     refetchInterval: 60_000,
   });
 
-  const [serviceId, setServiceId] = useState<string>("");
-  const [date, setDate] = useState<string>("");
-  const [time, setTime] = useState<string>("");
+  const pre = Route.useSearch();
+  const preService = services.some((s) => s.id === pre.service) ? pre.service! : "";
+  const preDate = preService && pre.date && days.includes(pre.date) && isOpenOn(pre.date, hours, daysOff) ? pre.date : "";
+  const [serviceId, setServiceId] = useState<string>(preService);
+  const [date, setDate] = useState<string>(preDate);
+  const [time, setTime] = useState<string>(preDate && pre.time ? pre.time : "");
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState("");
   const service = services.find((s) => s.id === serviceId);
